@@ -14,6 +14,66 @@ products = [
     status: "active"
   },
   {
+    name: "Cool Headphone Brand Studio Set",
+    slug: "cool-headphone-brand-studio-set",
+    sku: "AUDIO-002",
+    description: "Studio-style headphones from a cool headphone brand with balanced sound.",
+    price_cents: 15_499,
+    currency: "USD",
+    stock_quantity: 18,
+    status: "active"
+  },
+  {
+    name: "European Cool Headphone",
+    slug: "european-cool-headphone",
+    sku: "AUDIO-003",
+    description: "European-tuned headphone with a clean profile and travel-ready build.",
+    price_cents: 17_999,
+    currency: "USD",
+    stock_quantity: 12,
+    status: "active"
+  },
+  {
+    name: "Cool Wireless Headphone Max",
+    slug: "cool-wireless-headphone-max",
+    sku: "AUDIO-004",
+    description: "Premium wireless headphone with punchy bass and all-day comfort.",
+    price_cents: 21_999,
+    currency: "USD",
+    stock_quantity: 9,
+    status: "active"
+  },
+  {
+    name: "Cool Mobile Phone Brand Pro",
+    slug: "cool-mobile-phone-brand-pro",
+    sku: "PHONE-001",
+    description: "Flagship mobile phone from a cool brand with a bright display and fast charging.",
+    price_cents: 79_999,
+    currency: "USD",
+    stock_quantity: 14,
+    status: "active"
+  },
+  {
+    name: "European Cool Mobile Phone",
+    slug: "european-cool-mobile-phone",
+    sku: "PHONE-002",
+    description: "European-style mobile phone with a clean interface and excellent battery life.",
+    price_cents: 69_999,
+    currency: "USD",
+    stock_quantity: 11,
+    status: "active"
+  },
+  {
+    name: "Cool Pocket Mobile Phone",
+    slug: "cool-pocket-mobile-phone",
+    sku: "PHONE-003",
+    description: "Compact mobile phone with dependable performance for everyday use.",
+    price_cents: 49_999,
+    currency: "USD",
+    stock_quantity: 17,
+    status: "active"
+  },
+  {
     name: "Smart Home Hub",
     slug: "smart-home-hub",
     sku: "HOME-001",
@@ -78,7 +138,8 @@ categories.update!(name: "Categories")
 category_taxons = [
   { name: "Electronics", slug: "electronics", position: 1 },
   { name: "Audio", slug: "electronics-audio", parent_slug: "electronics", position: 1 },
-  { name: "Smart Home", slug: "electronics-smart-home", parent_slug: "electronics", position: 2 },
+  { name: "Mobile Phones", slug: "electronics-mobile-phones", parent_slug: "electronics", position: 2 },
+  { name: "Smart Home", slug: "electronics-smart-home", parent_slug: "electronics", position: 3 },
   { name: "Fashion", slug: "fashion", position: 2 },
   { name: "Footwear", slug: "fashion-footwear", parent_slug: "fashion", position: 1 },
   { name: "Home", slug: "home", position: 3 },
@@ -99,6 +160,12 @@ end
 
 product_taxons = {
   "wireless-headphones" => "electronics-audio",
+  "cool-headphone-brand-studio-set" => "electronics-audio",
+  "european-cool-headphone" => "electronics-audio",
+  "cool-wireless-headphone-max" => "electronics-audio",
+  "cool-mobile-phone-brand-pro" => "electronics-mobile-phones",
+  "european-cool-mobile-phone" => "electronics-mobile-phones",
+  "cool-pocket-mobile-phone" => "electronics-mobile-phones",
   "smart-home-hub" => "electronics-smart-home",
   "running-shoes" => "fashion-footwear",
   "ergonomic-office-chair" => "home-office",

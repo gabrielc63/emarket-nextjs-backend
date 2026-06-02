@@ -83,6 +83,79 @@ RSpec.describe "V1::Products", type: :request do
       expect(response).to have_http_status(:ok)
       expect(JSON.parse(response.body)).to be_empty
     end
+
+    it "searches products by partial name" do
+      matching_product = create(:product, name: "Wireless Headphones", slug: "wireless-headphones")
+      other_product = create(:product, name: "Running Shoes", slug: "running-shoes")
+
+      get v1_products_path(format: :json), params: { q: "head" }
+
+      expect(response).to have_http_status(:ok)
+
+      names = JSON.parse(response.body).map { |product| product.fetch("name") }
+      expect(names).to include(matching_product.name)
+      expect(names).not_to include(other_product.name)
+    end
+
+    it "searches products by name case-insensitively" do
+      matching_product = create(:product, name: "Wireless Headphones", slug: "wireless-headphones")
+
+      get v1_products_path(format: :json), params: { q: "HEADPHONES" }
+
+      expect(response).to have_http_status(:ok)
+
+      names = JSON.parse(response.body).map { |product| product.fetch("name") }
+      expect(names).to contain_exactly(matching_product.name)
+    end
+
+    it "searches products by similar name" do
+      matching_product = create(:product, name: "Wireless Headphones", slug: "wireless-headphones")
+      other_product = create(:product, name: "Running Shoes", slug: "running-shoes")
+
+      get v1_products_path(format: :json), params: { q: "hedphones" }
+
+      expect(response).to have_http_status(:ok)
+
+      names = JSON.parse(response.body).map { |product| product.fetch("name") }
+      expect(names).to include(matching_product.name)
+      expect(names).not_to include(other_product.name)
+    end
+
+    it "does not return draft products when searching by name" do
+      create(:product, :draft, name: "Draft Headphones", slug: "draft-headphones")
+
+      get v1_products_path(format: :json), params: { q: "headphones" }
+
+      expect(response).to have_http_status(:ok)
+      expect(JSON.parse(response.body)).to be_empty
+    end
+
+    it "combines product name search with taxon filtering" do
+      taxonomy = create(:taxonomy)
+      audio = create(:taxon, taxonomy: taxonomy, name: "Audio", slug: "electronics-audio")
+      footwear = create(:taxon, taxonomy: taxonomy, name: "Footwear", slug: "fashion-footwear")
+      matching_product = create(:product, name: "Wireless Headphones", slug: "wireless-headphones")
+      wrong_taxon_product = create(:product, name: "Studio Headphones", slug: "studio-headphones")
+
+      create(:product_taxon, product: matching_product, taxon: audio)
+      create(:product_taxon, product: wrong_taxon_product, taxon: footwear)
+
+      get v1_products_path(format: :json), params: { q: "headphones", taxon: "electronics-audio" }
+
+      expect(response).to have_http_status(:ok)
+
+      names = JSON.parse(response.body).map { |product| product.fetch("name") }
+      expect(names).to contain_exactly(matching_product.name)
+    end
+
+    it "returns an empty list for an unknown product name search" do
+      create(:product, name: "Wireless Headphones", slug: "wireless-headphones")
+
+      get v1_products_path(format: :json), params: { q: "nonexistent" }
+
+      expect(response).to have_http_status(:ok)
+      expect(JSON.parse(response.body)).to be_empty
+    end
   end
 
   describe "GET /v1/products/:id" do

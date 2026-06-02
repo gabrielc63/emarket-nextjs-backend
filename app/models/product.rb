@@ -1,5 +1,6 @@
 class Product < ApplicationRecord
   STATUSES = %w[draft active archived].freeze
+  SEARCH_SIMILARITY_THRESHOLD = 0.15
 
   before_validation :normalize_currency
   before_validation :set_slug, if: -> { slug.blank? && name.present? }
@@ -23,7 +24,24 @@ class Product < ApplicationRecord
   scope :for_taxon_slug, ->(taxon_slug) {
     taxon_ids = Taxon.self_and_descendant_ids_for_slug(taxon_slug)
 
-    taxon_ids.any? ? joins(:product_taxons).where(product_taxons: { taxon_id: taxon_ids }).distinct : none
+    taxon_ids.any? ? where(id: ProductTaxon.where(taxon_id: taxon_ids).select(:product_id)) : none
+  }
+  scope :search_by_name, ->(query) {
+    term = query.to_s.strip
+    next all if term.blank?
+
+    pattern = "%#{sanitize_sql_like(term)}%"
+    similarity_order = sanitize_sql_array([
+      "similarity(products.name, ?) DESC",
+      term
+    ])
+
+    where(
+      "products.name ILIKE :pattern OR similarity(products.name, :term) > :threshold",
+      pattern: pattern,
+      term: term,
+      threshold: SEARCH_SIMILARITY_THRESHOLD
+    ).order(Arel.sql(similarity_order))
   }
 
   private
